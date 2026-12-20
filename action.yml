@@ -1,5 +1,5 @@
 name: "RBE & BuildKit Doctor"
-description: "Analyze Bazel RBE BEP logs and Docker BuildKit builds, post diagnostics to GitHub Step Summary, and optionally gate on cache hit rate."
+description: "Diagnose Bazel RBE (BEP) and Docker BuildKit cache misses, queue latency, and layer bloat in GitHub Step Summary."
 author: "Prafful"
 
 branding:
