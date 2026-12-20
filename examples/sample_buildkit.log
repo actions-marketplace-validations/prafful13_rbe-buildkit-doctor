@@ -1,0 +1,43 @@
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 0.4s
+
+#3 [internal] load .dockerignore
+#3 DONE 0.0s
+
+#4 [builder 1/6] FROM docker.io/library/python:3.13-slim@sha256:0123456789abcdef
+#4 CACHED
+
+#5 [builder 2/6] WORKDIR /app
+#5 CACHED
+
+#6 [builder 3/6] COPY . .
+#6 DONE 1.2s
+
+#7 [builder 4/6] RUN uv sync --frozen --no-dev
+#7 0.854 Resolved 48 packages in 620ms
+#7 34.12 Installed 48 packages in 33.1s
+#7 DONE 36.4s
+
+#8 [builder 5/6] RUN pytest -q
+#8 DONE 14.8s
+
+#9 [builder 6/6] RUN uv build --wheel
+#9 DONE 4.3s
+
+#10 [runtime 1/4] FROM docker.io/library/python:3.13-slim@sha256:0123456789abcdef
+#10 CACHED
+
+#11 [runtime 2/4] WORKDIR /app
+#11 CACHED
+
+#12 [runtime 3/4] COPY --from=builder /app/.venv /app/.venv
+#12 DONE 2.1s
+
+#13 [runtime 4/4] COPY --from=builder /app/src /app/src
+#13 DONE 0.3s
+
+#14 exporting to image
+#14 DONE 1.8s
