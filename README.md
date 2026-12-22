@@ -1,7 +1,8 @@
 # rbe-buildkit-doctor
 
 [![CI](https://github.com/prafful13/rbe-buildkit-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/prafful13/rbe-buildkit-doctor/actions/workflows/ci.yml)
-[![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue.svg)](https://www.python.org/downloads/)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-rbe--buildkit--doctor-blue?logo=github)](https://github.com/marketplace/actions/rbe-buildkit-doctor)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 
 A zero-dependency, vendor-neutral **BuildKit & Remote Build Execution (RBE) Diagnostics CLI and reusable GitHub Action**.
@@ -24,7 +25,7 @@ flowchart LR
         OCI["OCI Layer Manifest (.json)"]
     end
 
-    subgraph Engine["rbe-buildkit-doctor (Pure Python 3.13+)"]
+    subgraph Engine["rbe-buildkit-doctor (Pure Python 3.11+)"]
         BEPParser["bep.py\nCache Hit, Queue vs Exec,\nCritical-Path & Rules"]
         BKParser["buildkit.py\nPer-Stage Cache, Anti-Patterns,\nLayer Bloat & Rules"]
         Reporter["reporter.py\nTerminal / JSON / Markdown\n+ CI Threshold Gate"]
@@ -50,10 +51,22 @@ flowchart LR
 
 ## Quickstart
 
-Requires **Python 3.13+** and [`uv`](https://docs.astral.sh/uv/).
+Requires **Python 3.11+** and [`uv`](https://docs.astral.sh/uv/).
+
+### Run in 1 Command (`uvx`)
 
 ```bash
-# Install dependencies and CLI entrypoint
+# Diagnose a Bazel BEP NDJSON/JSON log with zero local install
+uvx rbe-buildkit-doctor analyze-bep path/to/bep.ndjson
+
+# Diagnose a Docker BuildKit --progress=plain log + optional OCI layer manifest
+uvx rbe-buildkit-doctor analyze-buildkit path/to/buildkit.log --layers path/to/oci_layers.json
+```
+
+### Run from a Local Clone
+
+```bash
+# Install dependencies and CLI entrypoints
 uv sync --all-groups
 
 # Analyze a Bazel BEP NDJSON log
@@ -150,6 +163,59 @@ jobs:
 ```
 
 For Bazel RBE workflows, capture `--build_event_json_file=bep.ndjson` and invoke the same action with `mode: bep` and `input-file: bep.ndjson`.
+
+### Sticky PR Comment + Step Summary Workflow
+
+Post a live, updating diagnostics report directly on every Pull Request (in addition to `$GITHUB_STEP_SUMMARY`) and fail the check if cache efficiency regresses:
+
+```yaml
+jobs:
+  build-and-diagnose:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image with plain BuildKit logs
+        run: docker build --progress=plain -t app:ci . 2>&1 | tee buildkit.log
+
+      - name: Run RBE & BuildKit Doctor
+        id: doctor
+        continue-on-error: true
+        uses: prafful13/rbe-buildkit-doctor@v0.1.0
+        with:
+          mode: buildkit
+          input-file: buildkit.log
+          min-cache-hit-rate: "60"
+          write-step-summary: "true"
+
+      - name: Post sticky PR comment
+        if: github.event_name == 'pull_request'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: rbe-buildkit-doctor
+          path: ${{ steps.doctor.outputs.report-markdown-path }}
+
+      - name: Enforce cache hit rate gate
+        if: steps.doctor.outcome == 'failure'
+        run: exit 1
+```
+
+---
+
+## How `rbe-buildkit-doctor` Compares
+
+| Feature | `rbe-buildkit-doctor` | BuildBuddy / EngFlow SaaS | Dive | Docker Build Cloud |
+| --- | --- | --- | --- | --- |
+| **Deployment Model** | Zero-infra CLI & GitHub Action | Managed SaaS / self-hosted cluster | Local interactive TUI | Managed cloud builder SaaS |
+| **External Account / SaaS Required** | **No** (100% offline & self-contained) | Yes | No | Yes (paid seats) |
+| **Bazel RBE / BEP Diagnostics** | **Yes** (cache hit, queue vs. exec, critical path) | Yes (deep UI & telemetry) | No | No |
+| **BuildKit Log + Layer Anti-Patterns** | **Yes** (per-stage hit rate, `COPY` ordering, layer bloat) | Limited (Bazel-focused) | Image layers only | Basic build history UI |
+| **CI Cache Regression Gate** | **5 lines of YAML** (`--min-cache-hit-rate` / exit code 2) | Custom API / webhooks | Manual / CI scripting | No native PR cache gate |
+| **PR Comment & `$GITHUB_STEP_SUMMARY`** | **Built-in Markdown output** | Link to external web UI | No | No |
+| **Runtime Dependencies** | **Zero** (Python 3.11+ stdlib only) | Server + DB + Auth | Go binary + Docker daemon | Docker account + cloud runner |
 
 ---
 
