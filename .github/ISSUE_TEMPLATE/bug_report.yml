@@ -1,0 +1,48 @@
+name: Bug Report
+description: Report a parsing issue, false positive diagnostic rule, or GitHub Action failure.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please sanitize any private paths, tokens, or proprietary target names before pasting logs.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Bazel BEP Analyzer (`analyze-bep`)
+        - Docker BuildKit Analyzer (`analyze-buildkit`)
+        - OCI Layer Parser (`--layers`)
+        - GitHub Action (`action.yml`)
+        - Reporters (Terminal / JSON / Markdown)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version & Environment
+      description: Output of `rbe-doctor --version`, Python version, and OS / CI runner.
+      placeholder: "rbe-doctor 0.1.0, Python 3.11, ubuntu-latest"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behavior and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Sanitized Input / Reproduction
+      description: Paste a minimal anonymized BEP snippet, BuildKit log, or workflow YAML that reproduces the issue.
+      render: text
+    validations:
+      required: false
