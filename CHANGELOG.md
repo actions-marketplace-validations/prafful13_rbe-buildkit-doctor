@@ -7,14 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
 ### Changed
 - Lowered minimum supported Python version from `>=3.13` to `>=3.11` for broader CI and developer compatibility.
 - Added `rbe-buildkit-doctor` console script alias alongside `rbe-doctor` for 1-command `uvx rbe-buildkit-doctor` execution.
+- Shortened `action.yml` description to `<125` characters for GitHub Marketplace publishing compliance.
 - Added `[project.urls]` metadata (`Homepage`, `Repository`, `Issues`, `Marketplace`, `Changelog`) in `pyproject.toml`.
 
 ### Added
 - Automated PyPI Trusted Publisher (OIDC) release workflow (`.github/workflows/release.yml`) triggered on `v*` tags.
 - `CONTRIBUTING.md`, `CHANGELOG.md`, and structured GitHub Issue Templates (bug report & feature request).
+- Real `$GITHUB_STEP_SUMMARY` preview screenshot (`docs/step-summary-preview.png`) embedded in `README.md`.
 - GitHub Marketplace badge, `uvx` quickstart, sticky PR comment workflow example, and competitive comparison table in `README.md`.
 
 ## [0.1.0] - 2026-04-01
@@ -26,5 +30,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Reusable Composite GitHub Action (`action.yml`):** Publishes diagnostics directly to `$GITHUB_STEP_SUMMARY` and exposes `cache-hit-rate`, `report-json-path`, and `report-markdown-path` outputs.
 - **Zero-Dependency Architecture:** Pure Python stdlib implementation with offline `pytest` suite and `ruff` CI workflow.
 
-[Unreleased]: https://github.com/prafful13/rbe-buildkit-doctor/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/prafful13/rbe-buildkit-doctor/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/prafful13/rbe-buildkit-doctor/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/prafful13/rbe-buildkit-doctor/releases/tag/v0.1.0
