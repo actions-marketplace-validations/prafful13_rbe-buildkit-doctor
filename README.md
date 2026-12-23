@@ -15,6 +15,8 @@ A zero-dependency, vendor-neutral **BuildKit & Remote Build Execution (RBE) Diag
 
 Build latency regressions in CI rarely come from a single obvious failure—they creep in through silent remote cache misses, worker queue saturation, local execution fallbacks, or a single misplaced `COPY . .` in a Dockerfile. `rbe-buildkit-doctor` provides deterministic, offline-capable diagnostics you can run locally or drop into any GitHub Actions workflow to surface regressions directly in `$GITHUB_STEP_SUMMARY`.
 
+![RBE & BuildKit Doctor GitHub Step Summary](docs/step-summary-preview.png)
+
 ## Architecture
 
 ```mermaid
